@@ -186,7 +186,7 @@ taskForm.addEventListener("submit", async function (event) {
     );
 
     await loadTasks();
-    await loadProjects();
+    await loadProjects();q
     await loadStatistics();
   } catch (error) {
     console.error("Error creating task:", error);

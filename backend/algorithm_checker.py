@@ -56,108 +56,54 @@ check(
 # Linear Search Tests
 # -----------------------------
 
-result = linear_search(
-    [10, 20, 30, 40, 50],
-    10,
-    lambda number: number
-)
-
-check(
-    "Linear search - first item",
-    result == 10
-)
-
+numbers = ["10", "20", "30", "40", "50"]
 
 result = linear_search(
-    [10, 20, 30, 40, 50],
-    50,
-    lambda number: number
+    numbers, "10", lambda value: value
 )
-
-check(
-    "Linear search - last item",
-    result == 50
-)
-
+check("Linear search - first item", result == "10")
 
 result = linear_search(
-    [10, 20, 30, 40, 50],
-    30,
-    lambda number: number
+    numbers, "50", lambda value: value
 )
-
-check(
-    "Linear search - middle item",
-    result == 30
-)
-
+check("Linear search - last item", result == "50")
 
 result = linear_search(
-    [10, 20, 30, 40, 50],
-    100,
-    lambda number: number
+    numbers, "30", lambda value: value
 )
+check("Linear search - middle item", result == "30")
 
-check(
-    "Linear search - missing item",
-    result is None
+result = linear_search(
+    numbers, "100", lambda value: value
 )
+check("Linear search - missing item", result is None)
 
 
 # -----------------------------
 # Binary Search Tests
 # -----------------------------
 
-numbers = [10, 20, 30, 40, 50]
-
-
-result = binary_search(
-    numbers,
-    10,
-    lambda number: number
-)
-
-check(
-    "Binary search - first item",
-    result == 10
-)
-
+numbers = ["10", "20", "30", "40", "50"]
 
 result = binary_search(
-    numbers,
-    50,
-    lambda number: number
+    numbers, "10", lambda value: value
 )
-
-check(
-    "Binary search - last item",
-    result == 50
-)
-
+check("Binary search - first item", result == "10")
 
 result = binary_search(
-    numbers,
-    30,
-    lambda number: number
+    numbers, "50", lambda value: value
 )
-
-check(
-    "Binary search - middle item",
-    result == 30
-)
-
+check("Binary search - last item", result == "50")
 
 result = binary_search(
-    numbers,
-    100,
-    lambda number: number
+    numbers, "30", lambda value: value
 )
+check("Binary search - middle item", result == "30")
 
-check(
-    "Binary search - missing item",
-    result is None
+result = binary_search(
+    numbers, "100", lambda value: value
 )
-
+check("Binary search - missing item", result is None)
 
 # -----------------------------
 # Comparison Count Tests
@@ -167,32 +113,25 @@ result, comparisons = insertion_sort_count(
     [5, 2, 4, 1, 3],
     lambda number: number
 )
-
 check(
     "Insertion sort count",
     result == [1, 2, 3, 4, 5] and comparisons > 0
 )
 
+numbers = ["10", "20", "30", "40", "50"]
 
 result, comparisons = linear_search_count(
-    [10, 20, 30, 40, 50],
-    30,
-    lambda number: number
+    numbers, "30", lambda value: value
 )
-
 check(
     "Linear search count",
-    result == 30 and comparisons > 0
+    result == "30" and comparisons > 0
 )
-
 
 result, comparisons = binary_search_count(
-    [10, 20, 30, 40, 50],
-    30,
-    lambda number: number
+    numbers, "30", lambda value: value
 )
-
 check(
     "Binary search count",
-    result == 30 and comparisons > 0
+    result == "30" and comparisons > 0
 )

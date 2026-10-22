@@ -1,3 +1,35 @@
+# TaskFlow — Full-Stack Task Management App
+
+TaskFlow is a full-stack task management application built with JavaScript, FastAPI, SQLAlchemy, and PostgreSQL.
+
+## Key Features
+
+- JWT-based authentication
+- Project and task management
+- Task priority and due-date handling
+- Linear and binary search algorithms, plus insertion sort
+- Natural-language Quick Add
+- Automated tests with pytest
+
+## Testing
+
+The local test suite currently has **17 passing tests**.
+
+Run tests from the backend directory:
+
+```powershell
+python -m pytest -v
+```
+
+---
+
+
+
+
+
+
+
+
 Quick Add — Worked Examples
 
 The Quick Add parser accepts a plain-text task description and converts it into structured task fields.

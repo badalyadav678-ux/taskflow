@@ -1,3 +1,4 @@
+import os
 from datetime import datetime, timedelta, timezone
 
 from fastapi import HTTPException, status
@@ -10,8 +11,9 @@ pwd_context = CryptContext(
     deprecated="auto"
 )
 
-
-SECRET_KEY = "change-this-to-a-secure-secret-key"
+SECRET_KEY = os.getenv("SECRET_KEY")
+if not SECRET_KEY:
+    raise RuntimeError("SECRET_KEY environment variable is not set")
 
 ALGORITHM = "HS256"
 
