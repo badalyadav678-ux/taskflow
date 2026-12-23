@@ -27,7 +27,7 @@ jobs:
           pip install -r ../requirements.txt
           pip install pytest httpx
 
-        - name: Run tests
+      - name: Run tests
         env:
           DATABASE_URL: sqlite:///./taskflow_ci.db
           SECRET_KEY: ci-only-test-secret-key-not-for-production
