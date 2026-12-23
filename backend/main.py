@@ -1,3 +1,4 @@
+from datetime import date
 import time
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import Depends, FastAPI, HTTPException, status
@@ -9,18 +10,26 @@ from sqlalchemy import func
 from algorithms import insertion_sort, linear_search, binary_search
 from database import engine, get_db
 from quick_add import parse_quick_add
-from models import Base, User, Project, Task
+from recurrence import next_occurrence_date
+from models import Base, User, Project, Task, Subtask, RecurringSchedule, RecurringInstance
 from schemas import (
     UserCreate,
     UserResponse,
     UserUpdate,
+    UserProfileUpdate,
+    PasswordChange,
     UserLogin,
     TaskCreate,
     TaskUpdate,
     TaskResponse,
+    SubtaskCreate,
+    SubtaskUpdate,
+    SubtaskResponse,
+    RecurringScheduleCreate,
+    RecurringScheduleToggle,
+    RecurringScheduleResponse,
     QuickAddRequest,
     QuickAddTask,
-    TaskResponse,
     ProjectCreate,
     ProjectResponse,
     ProjectUpdate,
@@ -41,15 +50,14 @@ app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-         "http://127.0.0.1:5500",
-         "http://localhost:5500",
-         "https://taskflow-frontend-7lye.onrender.com",
+        "http://127.0.0.1:5500",
+        "http://localhost:5500",
+        "https://taskflow-frontend-7lye.onrender.com",
     ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
 @app.middleware("http")
 async def log_requests(request, call_next):
     start_time = time.perf_counter()
@@ -68,6 +76,97 @@ async def log_requests(request, call_next):
 oauth2_scheme = OAuth2PasswordBearer(
     tokenUrl="login"
 )
+
+
+def get_current_user(
+    token: str = Depends(oauth2_scheme),
+    db: Session = Depends(get_db)
+):
+    try:
+        payload = jwt.decode(
+            token,
+            SECRET_KEY,
+            algorithms=[ALGORITHM]
+        )
+
+        user_id = payload.get("sub")
+
+        if user_id is None:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid authentication credentials"
+            )
+
+    except JWTError:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid authentication credentials"
+        )
+
+    try:
+        user_id = int(user_id)
+    except (TypeError, ValueError):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid authentication credentials"
+        )
+
+    user = db.query(User).filter(User.id == user_id).first()
+
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="User not found"
+        )
+
+    return user
+
+
+def _schedule_weekdays(schedule: RecurringSchedule) -> list[int]:
+    return schedule.weekdays or []
+
+
+def _create_next_recurring_task(db: Session, task: Task, owner_id: int) -> bool:
+    """Create exactly one next task when a recurring task is completed."""
+    instance = db.query(RecurringInstance).filter(
+        RecurringInstance.task_id == task.id
+    ).first()
+    if instance is None or instance.generated_next:
+        return False
+
+    schedule = db.query(RecurringSchedule).filter(
+        RecurringSchedule.id == instance.schedule_id,
+        RecurringSchedule.owner_id == owner_id,
+    ).first()
+    if schedule is None or not schedule.is_active:
+        return False
+
+    next_date = date.fromisoformat(schedule.next_due_date)
+    next_task = Task(
+        title=schedule.title,
+        description=schedule.description,
+        status="pending",
+        priority=schedule.priority,
+        due_date=next_date.isoformat(),
+        project_id=schedule.project_id,
+    )
+    db.add(next_task)
+    db.flush()
+
+    db.add(RecurringInstance(
+        schedule_id=schedule.id,
+        task_id=next_task.id,
+        scheduled_date=next_date.isoformat(),
+    ))
+    instance.generated_next = True
+    schedule.next_due_date = next_occurrence_date(
+        next_date,
+        schedule.frequency,
+        schedule.interval,
+        _schedule_weekdays(schedule),
+        schedule.anchor_day,
+    ).isoformat()
+    return True
 
 
 @app.get("/")
@@ -119,80 +218,139 @@ def create_user(
 
 
 @app.get("/users", response_model=list[UserResponse])
-def get_users(db: Session = Depends(get_db)):
-    users = db.query(User).all()
-
-    return users
+def get_users(
+    current_user: User = Depends(get_current_user),
+):
+    # Regular accounts can only see their own user record.
+    return [current_user]
 
 
 @app.get("/users/{user_id}", response_model=UserResponse)
-def get_user(user_id: int, db: Session = Depends(get_db)):
-    user = db.query(User).filter(User.id == user_id).first()
-
-    if user is None:
+def get_user(
+    user_id: int,
+    current_user: User = Depends(get_current_user),
+):
+    if user_id != current_user.id:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found"
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You can only access your own account"
         )
-
-    return user
+    return current_user
 
 
 @app.put("/users/{user_id}", response_model=UserResponse)
 def update_user(
     user_id: int,
     user_data: UserUpdate,
-    db: Session = Depends(get_db)
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
 ):
-    user = db.query(User).filter(User.id == user_id).first()
-
-    if user is None:
+    if user_id != current_user.id:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found"
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You can only update your own account"
         )
 
-    # Check whether another user already has this email
     existing_user = (
         db.query(User)
-        .filter(
-            User.email == user_data.email,
-            User.id != user_id
-        )
+        .filter(User.email == user_data.email, User.id != current_user.id)
         .first()
     )
-
     if existing_user:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Email already registered"
         )
 
-    user.name = user_data.name
-    user.email = user_data.email
-
-    db.commit()
-    db.refresh(user)
-
-    return user
+    current_user.name = user_data.name.strip()
+    current_user.email = user_data.email
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Email already registered"
+        )
+    db.refresh(current_user)
+    return current_user
 
 
 @app.delete("/users/{user_id}")
-def delete_user(user_id: int, db: Session = Depends(get_db)):
-    user = db.query(User).filter(User.id == user_id).first()
-
-    if user is None:
+def delete_user(
+    user_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    if user_id != current_user.id:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found"
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You can only delete your own account"
         )
 
-    db.delete(user)
+    db.delete(current_user)
     db.commit()
+    return {"message": "User deleted successfully"}
 
-    return {
-        "message": "User deleted successfully"
-    }
+
+@app.get("/me", response_model=UserResponse)
+def get_my_profile(current_user: User = Depends(get_current_user)):
+    return current_user
+
+
+@app.put("/me", response_model=UserResponse)
+def update_my_profile(
+    user_data: UserProfileUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    existing_user = (
+        db.query(User)
+        .filter(User.email == user_data.email, User.id != current_user.id)
+        .first()
+    )
+    if existing_user:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Email already registered"
+        )
+
+    current_user.name = user_data.name
+    current_user.email = user_data.email
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Email already registered"
+        )
+    db.refresh(current_user)
+    return current_user
+
+
+@app.post("/me/change-password")
+def change_my_password(
+    password_data: PasswordChange,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    if not verify_password(password_data.current_password, current_user.password):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Current password is incorrect"
+        )
+
+    if password_data.current_password == password_data.new_password:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="New password must be different from the current password"
+        )
+
+    current_user.password = hash_password(password_data.new_password)
+    db.commit()
+    return {"message": "Password updated successfully. Use your new password the next time you sign in."}
+
 
 @app.post("/login")
 def login(
@@ -229,42 +387,134 @@ def login(
         "token_type": "bearer"
     }
 
-def get_current_user(
-    token: str = Depends(oauth2_scheme),
-    db: Session = Depends(get_db)
+
+@app.post(
+    "/recurring-schedules",
+    response_model=RecurringScheduleResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_recurring_schedule(
+    schedule_data: RecurringScheduleCreate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
 ):
-    try:
-        payload = jwt.decode(
-            token,
-            SECRET_KEY,
-            algorithms=[ALGORITHM]
-        )
-
-        user_id = payload.get("sub")
-
-        if user_id is None:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Invalid authentication credentials"
-            )
-
-    except JWTError:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid authentication credentials"
-        )
-
-    user = db.query(User).filter(
-        User.id == int(user_id)
+    project = db.query(Project).filter(
+        Project.id == schedule_data.project_id,
+        Project.owner_id == current_user.id,
     ).first()
-
-    if user is None:
+    if project is None:
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="User not found"
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You do not have access to this project",
         )
 
-    return user
+    start_date = date.fromisoformat(schedule_data.start_date)
+    weekdays = schedule_data.weekdays
+    if schedule_data.frequency == "weekly" and not weekdays:
+        weekdays = [start_date.weekday()]
+
+    schedule = RecurringSchedule(
+        title=schedule_data.title,
+        description=schedule_data.description,
+        priority=schedule_data.priority,
+        frequency=schedule_data.frequency,
+        interval=schedule_data.interval,
+        weekdays_csv=",".join(str(day) for day in weekdays) if weekdays else None,
+        anchor_day=start_date.day,
+        next_due_date=start_date.isoformat(),
+        is_active=True,
+        project_id=project.id,
+        owner_id=current_user.id,
+    )
+    db.add(schedule)
+    db.flush()
+
+    # Create the first occurrence immediately. Further occurrences are created
+    # only after the current recurring task is completed.
+    first_task = Task(
+        title=schedule.title,
+        description=schedule.description,
+        status="pending",
+        priority=schedule.priority,
+        due_date=start_date.isoformat(),
+        project_id=project.id,
+    )
+    db.add(first_task)
+    db.flush()
+    db.add(RecurringInstance(
+        schedule_id=schedule.id,
+        task_id=first_task.id,
+        scheduled_date=start_date.isoformat(),
+    ))
+    schedule.next_due_date = next_occurrence_date(
+        start_date,
+        schedule.frequency,
+        schedule.interval,
+        weekdays,
+        schedule.anchor_day,
+    ).isoformat()
+    db.commit()
+    db.refresh(schedule)
+    return schedule
+
+
+@app.get(
+    "/recurring-schedules",
+    response_model=list[RecurringScheduleResponse],
+)
+def get_recurring_schedules(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return (
+        db.query(RecurringSchedule)
+        .filter(RecurringSchedule.owner_id == current_user.id)
+        .order_by(RecurringSchedule.is_active.desc(), RecurringSchedule.id.desc())
+        .all()
+    )
+
+
+@app.patch(
+    "/recurring-schedules/{schedule_id}",
+    response_model=RecurringScheduleResponse,
+)
+def toggle_recurring_schedule(
+    schedule_id: int,
+    toggle_data: RecurringScheduleToggle,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    schedule = db.query(RecurringSchedule).filter(
+        RecurringSchedule.id == schedule_id,
+        RecurringSchedule.owner_id == current_user.id,
+    ).first()
+    if schedule is None:
+        raise HTTPException(status_code=404, detail="Recurring schedule not found")
+    schedule.is_active = toggle_data.is_active
+    db.commit()
+    db.refresh(schedule)
+    return schedule
+
+
+@app.delete("/recurring-schedules/{schedule_id}")
+def delete_recurring_schedule(
+    schedule_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    schedule = db.query(RecurringSchedule).filter(
+        RecurringSchedule.id == schedule_id,
+        RecurringSchedule.owner_id == current_user.id,
+    ).first()
+    if schedule is None:
+        raise HTTPException(status_code=404, detail="Recurring schedule not found")
+    # Remove recurrence links and the rule; already-created tasks are preserved.
+    db.query(RecurringInstance).filter(
+        RecurringInstance.schedule_id == schedule.id
+    ).delete(synchronize_session=False)
+    db.delete(schedule)
+    db.commit()
+    return {"message": "Recurring schedule deleted. Existing tasks were kept."}
 
 @app.post(
     "/tasks",
@@ -382,6 +632,137 @@ def search_task(
 
     return task
 
+@app.post(
+    "/tasks/{task_id}/subtasks",
+    response_model=SubtaskResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_subtask(
+    task_id: int,
+    subtask_data: SubtaskCreate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    parent_task = (
+        db.query(Task)
+        .join(Project)
+        .filter(
+            Task.id == task_id,
+            Project.owner_id == current_user.id,
+        )
+        .first()
+    )
+    if parent_task is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Task not found",
+        )
+
+    new_subtask = Subtask(
+        title=subtask_data.title,
+        description=subtask_data.description,
+        task_id=parent_task.id,
+    )
+    db.add(new_subtask)
+    db.commit()
+    db.refresh(new_subtask)
+    return new_subtask
+
+
+@app.get(
+    "/tasks/{task_id}/subtasks",
+    response_model=list[SubtaskResponse],
+)
+def get_subtasks(
+    task_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    parent_task = (
+        db.query(Task)
+        .join(Project)
+        .filter(
+            Task.id == task_id,
+            Project.owner_id == current_user.id,
+        )
+        .first()
+    )
+    if parent_task is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Task not found",
+        )
+    return parent_task.subtasks
+
+
+@app.put(
+    "/subtasks/{subtask_id}",
+    response_model=SubtaskResponse,
+)
+def update_subtask(
+    subtask_id: int,
+    subtask_data: SubtaskUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    subtask = (
+        db.query(Subtask)
+        .join(Task)
+        .join(Project)
+        .filter(
+            Subtask.id == subtask_id,
+            Project.owner_id == current_user.id,
+        )
+        .first()
+    )
+    if subtask is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Subtask not found",
+        )
+
+    updates = subtask_data.model_dump(exclude_unset=True)
+    if not updates:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="No subtask fields were provided",
+        )
+
+    for field, value in updates.items():
+        setattr(subtask, field, value)
+
+    db.commit()
+    db.refresh(subtask)
+    return subtask
+
+
+@app.delete("/subtasks/{subtask_id}")
+def delete_subtask(
+    subtask_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    subtask = (
+        db.query(Subtask)
+        .join(Task)
+        .join(Project)
+        .filter(
+            Subtask.id == subtask_id,
+            Project.owner_id == current_user.id,
+        )
+        .first()
+    )
+    if subtask is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Subtask not found",
+        )
+
+    db.delete(subtask)
+    db.commit()
+    return {"message": "Subtask deleted successfully"}
+
+
 @app.get(
     "/tasks/{task_id}",
     response_model=TaskResponse
@@ -435,11 +816,15 @@ def update_task(
             detail="Task not found"
         )
 
+    previous_status = task.status
     task.title = task_data.title
     task.description = task_data.description
     task.status = task_data.status
     task.priority = task_data.priority
     task.due_date = task_data.due_date
+
+    if previous_status != "completed" and task_data.status == "completed":
+        _create_next_recurring_task(db, task, current_user.id)
 
     db.commit()
     db.refresh(task)

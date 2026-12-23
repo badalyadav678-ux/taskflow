@@ -1,207 +1,373 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0e14" />
+  <meta name="description" content="TaskFlow — organize projects, plan tasks, and track your work." />
+  <title>TaskFlow — Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    try { document.documentElement.dataset.theme = localStorage.getItem("taskflow_theme") || "dark"; }
+    catch { document.documentElement.dataset.theme = "dark"; }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <svg class="svg-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></symbol><symbol id="i-kanban" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16M5.5 8h1M11.5 8h1M17.5 8h1M5.5 12h1M11.5 12h1"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 19V5M4 19h17"/><rect x="7" y="12" width="3" height="5" rx=".5"/><rect x="13" y="8" width="3" height="9" rx=".5"/><rect x="19" y="4" width="3" height="13" rx=".5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.8 14.2A8.5 8.5 0 0 1 9.8 3.2 8.7 8.7 0 1 0 20.8 14.2Z"/></symbol>
+  </svg>
 
-    <title>TaskFlow</title>
-    <link rel="stylesheet" href="styles.css" />
-  </head>
+  <!-- Authentication -->
+  <section id="authScreen" class="auth-screen">
+    <div class="auth-brand-panel">
+      <a class="brand brand-large" href="#" aria-label="TaskFlow home">
+        <span class="brand-mark"><svg><use href="#i-check"></use></svg></span>
+        <span>Task<span>Flow</span></span>
+      </a>
+      <div class="auth-promo">
+        <span class="eyebrow"><span class="eyebrow-dot"></span> YOUR WORKSPACE, IN CONTROL</span>
+        <h1>Plan clearly.<br /><span>Work smarter.</span></h1>
+        <p>Bring your projects, tasks, and priorities together in one focused workspace.</p>
+        <div class="promo-preview" aria-hidden="true">
+          <div class="preview-top"><span class="preview-dots"><i></i><i></i><i></i></span><span>MY WORKSPACE</span><span class="preview-live">LIVE</span></div>
+          <div class="preview-stats"><div><small>Tasks completed</small><strong>Stay on track</strong></div><div class="preview-check"><svg><use href="#i-check"></use></svg></div></div>
+          <div class="preview-bars"><i style="height:36%"></i><i style="height:53%"></i><i style="height:45%"></i><i style="height:75%"></i><i style="height:62%"></i><i style="height:92%"></i><i style="height:78%"></i></div>
+          <div class="preview-foot"><span>Projects</span><span>Tasks</span><span>Progress</span></div>
+        </div>
+      </div>
+      <div class="auth-footnote">A calmer way to get meaningful work done.</div>
+    </div>
+    <div class="auth-form-panel">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light mode" title="Switch to light mode">
+        <svg><use href="#i-sun"></use></svg><span class="theme-toggle-text">Light mode</span>
+      </button>
+      <div class="auth-form-wrap">
+        <div class="mobile-auth-brand brand"><span class="brand-mark"><svg><use href="#i-check"></use></svg></span><span>Task<span>Flow</span></span></div>
+        <div id="loginPanel">
+          <span class="form-kicker">WELCOME BACK</span>
+          <h2>Sign in to TaskFlow</h2>
+          <p class="form-subtitle">Enter your details to access your workspace.</p>
+          <form id="loginForm" class="auth-form">
+            <label for="loginEmail">Email address</label>
+            <input id="loginEmail" type="email" autocomplete="email" placeholder="name@example.com" required />
+            <label for="loginPassword">Password</label>
+            <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter your password" required />
+            <button class="btn btn-primary btn-full" type="submit">Sign in <svg><use href="#i-arrow"></use></svg></button>
+          </form>
+          <p class="auth-switch">Don't have an account? <button type="button" class="text-button" id="showRegister">Create account</button></p>
+        </div>
+        <div id="registerPanel" class="is-hidden">
+          <span class="form-kicker">GET STARTED</span>
+          <h2>Create your account</h2>
+          <p class="form-subtitle">A few details and your workspace is ready.</p>
+          <form id="registerForm" class="auth-form">
+            <label for="registerName">Full name</label>
+            <input id="registerName" type="text" autocomplete="name" placeholder="Your name" minlength="2" required />
+            <label for="registerEmail">Email address</label>
+            <input id="registerEmail" type="email" autocomplete="email" placeholder="name@example.com" required />
+            <label for="registerPassword">Password <span class="label-hint">At least 8 characters</span></label>
+            <input id="registerPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Create a password" required />
+            <button class="btn btn-primary btn-full" type="submit">Create account <svg><use href="#i-arrow"></use></svg></button>
+          </form>
+          <p class="auth-switch">Already have an account? <button type="button" class="text-button" id="showLogin">Sign in</button></p>
+        </div>
+        <p id="authMessage" class="form-message" role="status" aria-live="polite"></p>
+        <p class="auth-legal">By continuing, you agree to use TaskFlow responsibly and keep your account credentials secure.</p>
+      </div>
+    </div>
+  </section>
 
-  <body>
-    <header>
-      <h1>TaskFlow</h1>
-
-      <nav>
-        <button id="logoutBtn">Logout</button>
+  <!-- Main application -->
+  <div id="appShell" class="app-shell is-hidden">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#dashboard" aria-label="TaskFlow dashboard"><span class="brand-mark"><svg><use href="#i-check"></use></svg></span><span>Task<span>Flow</span></span></a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <button class="nav-item active" type="button" data-view="dashboard"><svg><use href="#i-grid"></use></svg><span>Dashboard</span></button>
+        <button class="nav-item" type="button" data-view="tasks"><svg><use href="#i-check"></use></svg><span>My Tasks</span><span class="nav-count" id="navTaskCount">0</span></button>
+        <button class="nav-item" type="button" data-view="board"><svg><use href="#i-kanban"></use></svg><span>Kanban Board</span></button>
+        <button class="nav-item" type="button" data-view="recurring"><svg><use href="#i-repeat"></use></svg><span>Recurring Tasks</span></button>
+        <button class="nav-item" type="button" data-view="projects"><svg><use href="#i-folder"></use></svg><span>Projects</span></button>
+        <button class="nav-item" type="button" data-view="calendar"><svg><use href="#i-calendar"></use></svg><span>Calendar</span></button>
+        <button class="nav-item" type="button" data-view="reports"><svg><use href="#i-chart"></use></svg><span>Reports</span></button>
+        <button class="nav-item" type="button" data-view="profile"><svg><use href="#i-user"></use></svg><span>Profile &amp; security</span></button>
       </nav>
-    </header>
-
-    <main>
-      <!-- Statistics -->
-      <section id="statistics">
-        <h2>Dashboard</h2>
-
-        <div>
-          <article>
-            <h3>Total Tasks</h3>
-            <p id="totalTasks">0</p>
-          </article>
-
-          <article>
-            <h3>Pending</h3>
-            <p id="pendingTasks">0</p>
-          </article>
-
-          <article>
-            <h3>Completed</h3>
-            <p id="completedTasks">0</p>
-          </article>
+      <div class="sidebar-bottom">
+        <div class="sidebar-tip"><div class="tip-icon"><svg><use href="#i-spark"></use></svg></div><strong>Make progress visible</strong><p>Small completed tasks add up to big outcomes.</p></div>
+        <div class="user-card">
+          <div class="avatar" id="sidebarAvatar">BY</div>
+          <div class="user-meta"><strong id="sidebarUserName">Your account</strong><small id="sidebarUserEmail">Signed in</small></div>
+          <button class="icon-btn logout-icon" id="logoutBtn" type="button" title="Sign out" aria-label="Sign out"><svg><use href="#i-logout"></use></svg></button>
         </div>
-      </section>
+      </div>
+    </aside>
 
-      <section id="loginSection">
-        <h2>Login</h2>
-
-        <form id="loginForm">
-          <label for="loginEmail">Email</label>
-
-          <input
-            type="email"
-            id="loginEmail"
-            placeholder="Enter email"
-            required
-          />
-
-          <label for="loginPassword">Password</label>
-
-          <input
-            type="password"
-            id="loginPassword"
-            placeholder="Enter password"
-            required
-          />
-
-          <button type="submit">Login</button>
-        </form>
-      </section>
-
-      <!-- Projects -->
-      <section id="projects">
-        <h2>Projects</h2>
-
-        
-
-        <div id="projectList">
-          <!-- Projects will be added here by JavaScript -->
+    <main class="main-content">
+      <header class="topbar">
+        <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Open navigation">☰</button>
+        <div class="breadcrumbs"><span>Workspace</span><b>/</b><strong id="breadcrumbCurrent">Dashboard</strong></div>
+        <div class="topbar-actions">
+          <label class="global-search"><svg><use href="#i-search"></use></svg><input id="globalSearch" type="search" placeholder="Search tasks..." aria-label="Search tasks" /><kbd>Ctrl K</kbd></label>
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light mode" title="Switch to light mode">
+            <svg><use href="#i-sun"></use></svg><span class="theme-toggle-text">Light mode</span>
+          </button>
+          <button class="icon-btn notification-btn" id="notificationBtn" type="button" title="Show overdue tasks" aria-label="Show overdue tasks"><svg><use href="#i-bell"></use></svg><i id="notificationDot" class="notification-dot is-hidden"></i></button>
+          <div class="topbar-avatar" id="topbarAvatar">BY</div>
         </div>
-      </section>
+      </header>
 
-      <section id="projectFormSection">
-        <h2>Create Project</h2>
+      <div class="page-content">
+        <!-- Dashboard view -->
+        <section class="view" id="view-dashboard">
+          <div class="page-heading dashboard-heading">
+            <div><p class="date-overline" id="todayDate">YOUR OVERVIEW</p><h1>Good to see you, <span id="welcomeName">there</span> <span class="wave">✦</span></h1><p class="muted">Here's what's happening with your work today.</p></div>
+            <div class="heading-actions"><button class="btn btn-ghost" id="exportDashboardBtn" type="button">Export <span>↓</span></button><button class="btn btn-primary" id="newTaskTopBtn" type="button"><svg><use href="#i-plus"></use></svg> New task</button></div>
+          </div>
 
-        <form id="projectForm">
-          <label for="projectName"> Project Name </label>
+          <div class="stats-grid">
+            <article class="stat-card"><div class="stat-top"><span>Total projects</span><span class="stat-icon purple"><svg><use href="#i-folder"></use></svg></span></div><strong class="stat-value" id="statProjects">0</strong><small class="stat-caption">Projects in your workspace</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Total tasks</span><span class="stat-icon blue"><svg><use href="#i-check"></use></svg></span></div><strong class="stat-value" id="statTasks">0</strong><small class="stat-caption">Across all projects</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Active tasks</span><span class="stat-icon orange"><svg><use href="#i-clock"></use></svg></span></div><strong class="stat-value" id="statActive">0</strong><small class="stat-caption">Tasks still to complete</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Completed</span><span class="stat-icon green"><svg><use href="#i-check"></use></svg></span></div><strong class="stat-value" id="statCompleted">0</strong><small class="stat-caption" id="statCompletionCaption">0% completion rate</small></article>
+          </div>
 
-          <input
-            type="text"
-            id="projectName"
-            name="projectName"
-            placeholder="Enter project name"
-            required
-          />
+          <div class="dashboard-grid dashboard-grid-top">
+            <section class="panel focus-panel">
+              <div class="panel-heading"><div><h2>Today's focus</h2><p class="muted">Tasks that need your attention</p></div><button class="link-button" type="button" data-go-view="tasks">View all <svg><use href="#i-arrow"></use></svg></button></div>
+              <div id="focusTaskList" class="focus-task-list"><div class="empty-state">Your tasks will appear here after you sign in.</div></div>
+            </section>
+            <section class="panel performance-panel">
+              <div class="panel-heading"><div><h2>Task progress</h2><p class="muted">Your overall completion</p></div><span class="subtle-chip">All time</span></div>
+              <div class="progress-overview"><div class="progress-ring" id="progressRing"><div class="ring-inner"><strong id="completionRate">0%</strong><small>Completed</small></div></div><div class="progress-legend"><div><i class="legend-dot completed-dot"></i><span>Completed</span><strong id="legendCompleted">0</strong></div><div><i class="legend-dot progress-dot"></i><span>In progress</span><strong id="legendProgress">0</strong></div><div><i class="legend-dot pending-dot"></i><span>Pending</span><strong id="legendPending">0</strong></div></div></div>
+              <div class="mini-insight" id="progressInsight"><span class="insight-star">✦</span><span>Complete a task to start building your progress.</span></div>
+            </section>
+          </div>
 
-          <label for="projectDescription"> Description </label>
+          <div class="dashboard-grid dashboard-grid-bottom">
+            <section class="panel project-overview-panel">
+              <div class="panel-heading"><div><h2>Projects overview</h2><p class="muted">A quick look at your active work</p></div><button class="link-button" type="button" data-go-view="projects">All projects <svg><use href="#i-arrow"></use></svg></button></div>
+              <div class="table-wrap"><table class="data-table"><thead><tr><th>Project name</th><th>Progress</th><th>Tasks</th><th>Completion</th></tr></thead><tbody id="projectOverviewBody"><tr><td colspan="4" class="table-empty">No projects yet. Create one to get started.</td></tr></tbody></table></div>
+            </section>
+            <section class="panel quick-add-panel">
+              <div class="panel-heading"><div><h2>Quick add</h2><p class="muted">Turn a thought into a task</p></div><span class="quick-spark"><svg><use href="#i-spark"></use></svg></span></div>
+              <form id="quickAddForm" class="quick-add-form">
+                <label class="sr-only" for="quickAddInput">Describe your task</label>
+                <textarea id="quickAddInput" rows="3" placeholder="e.g. Fix payment API, high priority, due tomorrow" required></textarea>
+                <label for="quickAddProject">Add to project</label>
+                <select id="quickAddProject" required><option value="">Select a project</option></select>
+                <button class="btn btn-primary btn-full" id="quickAddBtn" type="submit"><svg><use href="#i-plus"></use></svg> Create task</button>
+                <p class="helper-text">Understands priority and due-date phrases.</p>
+              </form>
+            </section>
+          </div>
 
-          <textarea
-            id="projectDescription"
-            name="projectDescription"
-            placeholder="Enter project description"
-          ></textarea>
+          <section class="panel upcoming-panel">
+            <div class="panel-heading"><div><h2>Upcoming deadlines</h2><p class="muted">Keep an eye on what's coming next</p></div><button class="link-button" type="button" data-go-view="calendar">Open calendar <svg><use href="#i-arrow"></use></svg></button></div>
+            <div id="upcomingList" class="upcoming-list"><div class="empty-state">No upcoming deadlines yet.</div></div>
+          </section>
+        </section>
 
-          <button type="submit">Create Project</button>
-        </form>
-        <p id="projectMessage"></p>
-      </section>
+        <!-- Tasks view -->
+        <section class="view is-hidden" id="view-tasks">
+          <div class="page-heading"><div><p class="date-overline">STAY ORGANIZED</p><h1>My tasks</h1><p class="muted">Manage priorities and keep work moving.</p></div><button class="btn btn-primary" id="newTaskPageBtn" type="button"><svg><use href="#i-plus"></use></svg> New task</button></div>
+          <section class="panel tasks-panel">
+            <div class="toolbar"><div class="filter-tabs" role="group" aria-label="Filter tasks"><button class="filter-tab active" type="button" data-filter="all">All <span id="filterAllCount">0</span></button><button class="filter-tab" type="button" data-filter="pending">Pending</button><button class="filter-tab" type="button" data-filter="in_progress">In progress</button><button class="filter-tab" type="button" data-filter="completed">Completed</button><button class="filter-tab" type="button" data-filter="overdue">Overdue</button></div><div class="toolbar-controls"><label class="table-search"><svg><use href="#i-search"></use></svg><input id="taskSearchInput" type="search" placeholder="Search tasks" /></label><select id="taskSort" aria-label="Sort tasks"><option value="due">Sort: due date</option><option value="priority">Sort: priority</option><option value="title">Sort: title</option></select></div></div>
+            <div class="table-wrap"><table class="data-table task-table"><thead><tr><th>Task</th><th>Project</th><th>Priority</th><th>Status</th><th>Due date</th><th></th></tr></thead><tbody id="taskTableBody"><tr><td colspan="6" class="table-empty">No tasks yet.</td></tr></tbody></table></div>
+          </section>
+        </section>
 
-      <section id="taskFormSection">
-        <h2>Create Task</h2>
+        <!-- Kanban board view -->
+        <section class="view is-hidden" id="view-board">
+          <div class="page-heading">
+            <div>
+              <p class="date-overline">VISUAL WORKFLOW</p>
+              <h1>Kanban board</h1>
+              <p class="muted">Move tasks through each stage and keep your work flowing.</p>
+            </div>
+            <button class="btn btn-primary" id="newBoardTaskBtn" type="button"><svg><use href="#i-plus"></use></svg> New task</button>
+          </div>
+          <section class="panel kanban-toolbar-panel">
+            <div class="kanban-toolbar">
+              <div class="kanban-board-guide">
+                <span class="kanban-guide-icon"><svg><use href="#i-kanban"></use></svg></span>
+                <div><strong>Organize work visually</strong><p>Drag cards between columns, or use the “Move to” control on each card. On touch screens, use the control.</p></div>
+              </div>
+              <div class="kanban-controls">
+                <label class="kanban-search"><span class="sr-only">Search board tasks</span><svg><use href="#i-search"></use></svg><input id="kanbanSearchInput" type="search" placeholder="Search tasks..." /></label>
+                <label class="kanban-project-filter"><span class="sr-only">Filter by project</span><select id="kanbanProjectFilter" aria-label="Filter board by project"><option value="all">All projects</option></select></label>
+              </div>
+            </div>
+          </section>
+          <div id="kanbanBoard" class="kanban-board" aria-label="Task status board">
+            <div class="kanban-loading">Your tasks will appear here after you sign in.</div>
+          </div>
+        </section>
 
-        <form id="taskForm">
-          <label for="taskTitle"> Task Title </label>
 
-          <input
-            type="text"
-            id="taskTitle"
-            name="taskTitle"
-            placeholder="Enter task title"
-            required
-          />
+        <!-- Recurring tasks view -->
+        <section class="view is-hidden" id="view-recurring">
+          <div class="page-heading">
+            <div><p class="date-overline">BUILD CONSISTENT HABITS</p><h1>Recurring tasks</h1><p class="muted">Set a repeat schedule. The next task is created when you complete the current occurrence.</p></div>
+            <button class="btn btn-primary" id="newRecurringBtn" type="button"><svg><use href="#i-plus"></use></svg> New recurring task</button>
+          </div>
+          <div class="stats-grid recurring-stats">
+            <article class="stat-card"><div class="stat-top"><span>Active schedules</span><span class="stat-icon blue"><svg><use href="#i-repeat"></use></svg></span></div><strong class="stat-value" id="recurringActiveCount">0</strong><small class="stat-caption">Currently generating tasks</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Paused schedules</span><span class="stat-icon orange"><svg><use href="#i-clock"></use></svg></span></div><strong class="stat-value" id="recurringPausedCount">0</strong><small class="stat-caption">Not generating new tasks</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Next occurrence</span><span class="stat-icon purple"><svg><use href="#i-calendar"></use></svg></span></div><strong class="stat-value recurring-next-value" id="recurringNextDate">—</strong><small class="stat-caption">Earliest active schedule</small></article>
+          </div>
+          <section class="panel recurring-panel">
+            <div class="panel-heading"><div><h2>Your schedules</h2><p class="muted">Completing a recurring task creates its next occurrence.</p></div></div>
+            <div class="recurring-list" id="recurringList"><div class="empty-state">No recurring tasks yet. Create one to get started.</div></div>
+          </section>
+          <p class="recurring-note"><strong>How it works:</strong> TaskFlow creates the first task immediately. When you mark it completed, the next scheduled task is created automatically. Pausing a schedule stops future occurrences but keeps tasks already created.</p>
+        </section>
 
-          <label for="taskDescription"> Description </label>
+        <!-- Projects view -->
+        <section class="view is-hidden" id="view-projects">
+          <div class="page-heading"><div><p class="date-overline">YOUR WORK, STRUCTURED</p><h1>Projects</h1><p class="muted">Group related tasks and track each project's progress.</p></div><button class="btn btn-primary" id="newProjectPageBtn" type="button"><svg><use href="#i-plus"></use></svg> New project</button></div>
+          <div id="projectsGrid" class="projects-grid"><div class="empty-state">No projects yet.</div></div>
+        </section>
 
-          <textarea
-            id="taskDescription"
-            name="taskDescription"
-            placeholder="Enter task description"
-          ></textarea>
+        <!-- Calendar view -->
+        <section class="view is-hidden" id="view-calendar">
+          <div class="page-heading"><div><p class="date-overline">PLAN AHEAD</p><h1>Calendar</h1><p class="muted">See your task deadlines by date.</p></div><button class="btn btn-primary" id="newCalendarTaskBtn" type="button"><svg><use href="#i-plus"></use></svg> New task</button></div>
+          <section class="panel calendar-panel">
+            <div class="calendar-toolbar"><div><h2 id="calendarMonthLabel">Month Year</h2><p class="muted">Tasks with a due date appear on the calendar.</p></div><div class="calendar-controls"><button class="btn btn-ghost" id="calendarTodayBtn" type="button">Today</button><button class="icon-btn" id="calendarPrevBtn" type="button" aria-label="Previous month">‹</button><button class="icon-btn" id="calendarNextBtn" type="button" aria-label="Next month">›</button></div></div>
+            <div class="calendar-grid calendar-weekdays"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+            <div class="calendar-grid" id="calendarGrid"></div>
+          </section>
+        </section>
 
-          <label for="taskStatus"> Status </label>
+        <!-- Reports view -->
+        <section class="view is-hidden" id="view-reports">
+          <div class="page-heading"><div><p class="date-overline">MEASURE YOUR MOMENTUM</p><h1>Reports</h1><p class="muted">A live summary calculated from your projects and tasks.</p></div><button class="btn btn-ghost" id="exportReportsBtn" type="button">Export tasks ↓</button></div>
+          <div class="stats-grid report-stats"><article class="stat-card"><div class="stat-top"><span>Completion rate</span><span class="stat-icon green"><svg><use href="#i-chart"></use></svg></span></div><strong class="stat-value" id="reportCompletion">0%</strong><small class="stat-caption">Completed tasks / total tasks</small></article><article class="stat-card"><div class="stat-top"><span>Overdue tasks</span><span class="stat-icon orange"><svg><use href="#i-clock"></use></svg></span></div><strong class="stat-value" id="reportOverdue">0</strong><small class="stat-caption">Uncompleted past deadlines</small></article><article class="stat-card"><div class="stat-top"><span>Total projects</span><span class="stat-icon purple"><svg><use href="#i-folder"></use></svg></span></div><strong class="stat-value" id="reportProjects">0</strong><small class="stat-caption">Projects in your workspace</small></article></div>
+          <div class="dashboard-grid reports-grid"><section class="panel"><div class="panel-heading"><div><h2>Tasks by status</h2><p class="muted">Current task distribution</p></div></div><div id="statusReport" class="report-bars"></div></section><section class="panel"><div class="panel-heading"><div><h2>Tasks by priority</h2><p class="muted">Where your attention is going</p></div></div><div id="priorityReport" class="report-bars"></div></section></div>
+          <section class="panel"><div class="panel-heading"><div><h2>Project performance</h2><p class="muted">Completion percentage by project</p></div></div><div id="projectReport" class="project-report-list"></div></section>
+        </section>
 
-          <select id="taskStatus" name="taskStatus">
-            <option value="pending">Pending</option>
-            <option value="completed">Completed</option>
-          </select>
+        <!-- Profile and account security view -->
+        <section class="view is-hidden" id="view-profile">
+          <div class="page-heading"><div><p class="date-overline">YOUR ACCOUNT</p><h1>Profile &amp; security</h1><p class="muted">Manage your personal details and keep your account secure.</p></div></div>
+          <div class="profile-grid">
+            <section class="panel profile-panel">
+              <div class="profile-card-heading"><div class="profile-avatar" id="profileAvatar">BY</div><div><p class="date-overline">PERSONAL INFORMATION</p><h2 id="profileDisplayName">Your account</h2><p class="muted" id="profileDisplayEmail">Signed in email</p></div></div>
+              <form id="profileForm" class="modal-form profile-form">
+                <div><label for="profileName">Full name</label><input id="profileName" type="text" minlength="2" maxlength="120" autocomplete="name" required /></div>
+                <div><label for="profileEmail">Email address</label><input id="profileEmail" type="email" autocomplete="email" required /></div>
+                <p class="helper-text">Your email address is also used when you sign in to TaskFlow.</p>
+                <div class="profile-form-actions"><button class="btn btn-primary" id="saveProfileBtn" type="submit">Save profile</button></div>
+              </form>
+            </section>
 
-          <label for="taskPriority"> Priority </label>
-
-          <select id="taskPriority" name="taskPriority">
-            <option value="low">Low</option>
-            <option value="medium" selected>Medium</option>
-            <option value="high">High</option>
-          </select>
-
-          <label for="taskDueDate"> Due Date </label>
-
-          <input type="date" id="taskDueDate" name="taskDueDate" />
-
-          <label for="taskProject"> Project </label>
-
-          <select id="taskProject" name="taskProject" required>
-            <option value="">Select Project</option>
-          </select>
-
-          <button type="submit">Create Task</button>
-        </form>
-        <p id="taskMessage"></p>
-      </section>
-
-      <!-- Tasks -->
-      <section id="tasks">
-        <h2>Tasks</h2>
-
-        
-
-        <div id="taskList">
-          <!-- Tasks will be added here by JavaScript -->
-        </div>
-
-        <div id="taskSearch">
-          <label for="searchInput"> Search Task </label>
-
-          <input
-            type="text"
-            id="searchInput"
-            placeholder="Search by task title"
-          />
-
-          <button id="searchBtn" type="button">Search</button>
-        </div>
-      </section>
-
-      <!-- Quick Add -->
-      <section id="quickAdd">
-        <h2>Quick Add Task</h2>
-
-        <form id="quickAddForm">
-          <input
-            type="text"
-            id="quickAddInput"
-            placeholder="Example: Fix payment API, high priority, due tomorrow"
-            required
-          />
-
-          <label for="quickAddProject"> Project </label>
-
-          <select id="quickAddProject" required>
-            <option value="">Select Project</option>
-          </select>
-
-          <button type="submit">Add Task</button>
-        </form>
-      </section>
+            <section class="panel profile-panel">
+              <div class="profile-section-heading"><span class="profile-section-icon"><svg><use href="#i-lock"></use></svg></span><div><h2>Change password</h2><p class="muted">Use a strong password that you do not use elsewhere.</p></div></div>
+              <form id="passwordForm" class="modal-form profile-form">
+                <div><label for="currentPassword">Current password</label><input id="currentPassword" type="password" autocomplete="current-password" required /></div>
+                <div><label for="newPassword">New password</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password" required /><small class="helper-text">At least 8 characters.</small></div>
+                <div><label for="confirmPassword">Confirm new password</label><input id="confirmPassword" type="password" minlength="8" autocomplete="new-password" required /></div>
+                <div class="profile-form-actions"><button class="btn btn-primary" id="changePasswordBtn" type="submit">Update password</button></div>
+              </form>
+              <div class="profile-security-note"><svg><use href="#i-lock"></use></svg><p>Your password is stored as a secure hash. TaskFlow never displays your current password.</p></div>
+            </section>
+          </div>
+        </section>
+      </div>
+      <footer class="app-footer"><span>TaskFlow</span><span>Make progress, one task at a time.</span></footer>
     </main>
+  </div>
 
-    <script src="script.js"></script>
-  </body>
+  <!-- Task modal -->
+  <div class="modal-backdrop is-hidden" id="taskModal" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+      <div class="modal-heading"><div><p class="date-overline">TASK DETAILS</p><h2 id="taskModalTitle">Create a task</h2></div><button class="icon-btn modal-close" type="button" data-close-modal="taskModal" aria-label="Close"><svg><use href="#i-close"></use></svg></button></div>
+      <form id="taskModalForm" class="modal-form">
+        <input type="hidden" id="editingTaskId" />
+        <label for="modalTaskTitle">Task title</label><input id="modalTaskTitle" type="text" maxlength="160" placeholder="What needs to be done?" required />
+        <label for="modalTaskDescription">Description <span class="label-hint">Optional</span></label><textarea id="modalTaskDescription" rows="3" placeholder="Add a few details"></textarea>
+        <div class="form-row"><div><label for="modalTaskStatus">Status</label><select id="modalTaskStatus"><option value="pending">Pending</option><option value="in_progress">In progress</option><option value="completed">Completed</option></select></div><div><label for="modalTaskPriority">Priority</label><select id="modalTaskPriority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></div></div>
+        <div class="form-row"><div><label for="modalTaskDueDate">Due date</label><input id="modalTaskDueDate" type="date" /></div><div><label for="modalTaskProject">Project</label><select id="modalTaskProject" required><option value="">Select a project</option></select></div></div>
+        <p id="taskModalProjectHint" class="helper-text is-hidden">The project cannot be changed when editing an existing task.</p>
+        <section class="subtasks-manager is-hidden" id="subtasksManager" aria-label="Manage subtasks">
+          <div class="subtasks-manager-heading">
+            <div><h3>Subtasks</h3><p>Break this task into smaller steps.</p></div>
+            <strong id="subtaskProgressLabel">0 / 0</strong>
+          </div>
+          <div class="subtask-progress-track" role="progressbar" aria-label="Subtask completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="subtaskProgressTrack">
+            <span id="subtaskProgressFill"></span>
+          </div>
+          <div class="subtask-list" id="subtaskList"><p class="subtask-empty">No subtasks yet. Add the first step below.</p></div>
+          <div class="subtask-add-row">
+            <label class="sr-only" for="newSubtaskTitle">New subtask title</label>
+            <input id="newSubtaskTitle" type="text" maxlength="160" placeholder="Add a smaller step..." />
+            <button class="btn btn-primary" id="addSubtaskBtn" type="button">Add</button>
+          </div>
+        </section>
+        <div class="modal-actions"><button class="btn btn-ghost" type="button" data-close-modal="taskModal">Cancel</button><button class="btn btn-primary" type="submit" id="saveTaskBtn">Create task</button></div>
+      </form>
+    </section>
+  </div>
+
+
+  <!-- Recurring task modal -->
+  <div class="modal-backdrop is-hidden" id="recurringModal" role="presentation">
+    <section class="modal modal-small" role="dialog" aria-modal="true" aria-labelledby="recurringModalTitle">
+      <div class="modal-heading"><div><p class="date-overline">AUTOMATE A ROUTINE</p><h2 id="recurringModalTitle">Create recurring task</h2></div><button class="icon-btn modal-close" type="button" data-close-modal="recurringModal" aria-label="Close"><svg><use href="#i-close"></use></svg></button></div>
+      <form id="recurringModalForm" class="modal-form">
+        <label for="recurringTitle">Task title</label><input id="recurringTitle" type="text" maxlength="160" placeholder="e.g. Review weekly goals" required />
+        <label for="recurringDescription">Description <span class="label-hint">Optional</span></label><textarea id="recurringDescription" rows="2" maxlength="1000" placeholder="Add details for each occurrence"></textarea>
+        <div class="form-row"><div><label for="recurringProject">Project</label><select id="recurringProject" required><option value="">Select a project</option></select></div><div><label for="recurringPriority">Priority</label><select id="recurringPriority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></div></div>
+        <div class="form-row"><div><label for="recurringFrequency">Repeat</label><select id="recurringFrequency"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></div><div><label for="recurringInterval">Every</label><input id="recurringInterval" type="number" min="1" max="30" value="1" required /></div></div>
+        <p class="helper-text" id="recurringIntervalHint">Every 1 day.</p>
+        <div id="recurringWeekdaysSection" class="recurring-weekdays is-hidden">
+          <label>Repeat on</label>
+          <div class="weekday-picker" role="group" aria-label="Select weekdays">
+            <label><input type="checkbox" value="0" class="recurring-weekday" /><span>Mon</span></label>
+            <label><input type="checkbox" value="1" class="recurring-weekday" /><span>Tue</span></label>
+            <label><input type="checkbox" value="2" class="recurring-weekday" /><span>Wed</span></label>
+            <label><input type="checkbox" value="3" class="recurring-weekday" /><span>Thu</span></label>
+            <label><input type="checkbox" value="4" class="recurring-weekday" /><span>Fri</span></label>
+            <label><input type="checkbox" value="5" class="recurring-weekday" /><span>Sat</span></label>
+            <label><input type="checkbox" value="6" class="recurring-weekday" /><span>Sun</span></label>
+          </div>
+        </div>
+        <div><label for="recurringStartDate">First due date</label><input id="recurringStartDate" type="date" required /></div>
+        <p class="helper-text">The first task is added immediately. Future tasks are generated after the current recurring task is completed.</p>
+        <div class="modal-actions"><button class="btn btn-ghost" type="button" data-close-modal="recurringModal">Cancel</button><button class="btn btn-primary" type="submit" id="saveRecurringBtn">Create schedule</button></div>
+      </form>
+    </section>
+  </div>
+
+  <!-- Project modal -->
+  <div class="modal-backdrop is-hidden" id="projectModal" role="presentation">
+    <section class="modal modal-small" role="dialog" aria-modal="true" aria-labelledby="projectModalTitle">
+      <div class="modal-heading"><div><p class="date-overline">PROJECT DETAILS</p><h2 id="projectModalTitle">Create a project</h2></div><button class="icon-btn modal-close" type="button" data-close-modal="projectModal" aria-label="Close"><svg><use href="#i-close"></use></svg></button></div>
+      <form id="projectModalForm" class="modal-form"><input type="hidden" id="editingProjectId" /><label for="modalProjectName">Project name</label><input id="modalProjectName" type="text" maxlength="120" placeholder="e.g. Website redesign" required /><label for="modalProjectDescription">Description <span class="label-hint">Optional</span></label><textarea id="modalProjectDescription" rows="3" placeholder="What is this project about?"></textarea><div class="modal-actions"><button class="btn btn-ghost" type="button" data-close-modal="projectModal">Cancel</button><button class="btn btn-primary" type="submit" id="saveProjectBtn">Create project</button></div></form>
+    </section>
+  </div>
+
+  <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+  <script src="script.js"></script>
+</body>
 </html>
